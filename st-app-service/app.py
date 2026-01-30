@@ -1,4 +1,5 @@
 import os
+import requests
 import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -37,38 +38,13 @@ def transcribe_audio(uploaded_file) -> str:
 
 
 def generate_minutes(transcript: str) -> str:
-    """Generate structured meeting minutes from a transcript."""
-    prompt = f"""
-You are an assistant that writes professional meeting minutes.
-
-From the following transcript, generate clear and concise meeting minutes
-using exactly this format:
-
-- KEY POINTS
-  - ...
-  - ...
-
-- NEXT STEPS
-  - ...
-
-Transcript:
-\"\"\"
-{transcript}
-\"\"\"
-"""
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {
-                "role": "system",
-                "content": "You are an expert assistant specialized in writing meeting minutes."
-            },
-            {"role": "user", "content": prompt},
-        ],
-        temperature=0.3,
+    response = requests.post(
+        "http://llm-service:8000/generate",
+        json={"text": transcript},
+        timeout=120,
     )
-    return response.choices[0].message.content
-
+    response.raise_for_status()
+    return response.json()["output"]
 
 # -------------------------
 # Input section

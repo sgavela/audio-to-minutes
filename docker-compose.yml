@@ -1,0 +1,20 @@
+services:
+  llm-service:
+    build:
+      context: ./llm-service
+    container_name: llm-service
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  st-app-service:
+    build:
+      context: ./st-app-service
+    container_name: st-app-service
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    depends_on:
+      - llm-service
+    restart: unless-stopped
